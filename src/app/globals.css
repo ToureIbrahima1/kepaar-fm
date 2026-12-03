@@ -15,6 +15,16 @@
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  /* Hauteur de la barre d'en-tête, et de l'en-tête complet (filet 4px + bordure 1px). */
+  --header-bar-height: 4.5rem;
+  --header-height: calc(var(--header-bar-height) + 5px);
+}
+
+html {
+  scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
 body {
   background: var(--color-brand-white);
   color: var(--color-brand-ink);

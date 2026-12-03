@@ -14,17 +14,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: `${site.name} ${site.frequency} | ${site.tagline}`,
-  description: `Site officiel de ${site.name}, ${site.frequency}. ${site.tagline}.`,
+  title: {
+    default: `${site.name} ${site.frequency} | ${site.tagline}`,
+    template: `%s | ${site.name} ${site.frequency}`,
+  },
+  description: `Site officiel de ${site.name}, ${site.frequency}, radio islamique basée à ${site.location.city}, au ${site.location.country}. ${site.tagline}.`,
 };
 
+/**
+ * Mise en page racine, commune à tout le projet (polices, langue, couleurs).
+ * L'habillage du site public (en-tête, pied de page) est dans app/(site)/layout.tsx,
+ * pour que le futur espace administrateur (app/admin/) ait sa propre interface.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );
 }
