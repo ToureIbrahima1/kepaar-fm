@@ -1,43 +1,80 @@
 # Kepaar FM — site officiel
 
-Socle technique du site de **Kepaar FM**, 99.7 FM — « Informer et Eduquer ».
+Site de **Kepaar FM**, 99.7 FM — « Informer et Eduquer », avec son espace d'administration.
 
 L'identité de la radio (nom, fréquence, signature, couleurs, logo) est définie dans [`CLAUDE.md`](CLAUDE.md) : c'est la référence à respecter.
+Architecture, sécurité et administration : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Démarrer
+## Services utilisés
+
+| Service | Rôle | État |
+|---|---|---|
+| **GitHub** (dépôt privé) | code source, documentation et historique des modifications ; **aucun** secret, aucune base, aucun fichier téléversé | dépôt créé, contenu à envoyer |
+| **Cloudflare Workers** | hébergement du site et de l'administration (construits par OpenNext) | **non déployé** |
+| **Cloudflare D1** | base de données : contenus, comptes, sessions, journal | **non créée** en ligne ; base locale en développement |
+| **Cloudflare R2** | stockage des affiches, photos et fichiers audio téléversés, et cache de Next.js | **non activé** en ligne ; stockage local en développement |
+| **Backblaze B2** | sauvegardes chiffrées hors de Cloudflare (base et fichiers) | **aucun compte** ; sauvegardes **non actives** |
+
+En développement, D1 et R2 sont simulés sur le poste dans `.wrangler/` (ignoré par Git).
+Mise en ligne prévue : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ; sauvegardes :
+[`docs/SAUVEGARDES.md`](docs/SAUVEGARDES.md) ; comptes, accès et procédures de transfert à la radio :
+[`docs/COMPTES-ET-ACCES.md`](docs/COMPTES-ET-ACCES.md).
+
+## Reprendre le projet depuis un clone
+
+Prérequis : **Node.js 26.14 ou plus** (version indiquée dans `.nvmrc`) et Git. Aucun compte
+Cloudflare n'est nécessaire pour travailler en local. Wrangler s'utilise avec
+`WRANGLER_SEND_METRICS=false` (ou une fois pour toutes : `npx wrangler telemetry disable`).
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
+git clone <adresse du dépôt> kepaar-fm
+cd kepaar-fm
+npm ci                        # installe exactement les versions de package-lock.json
+npm run db:migrate:local      # crée la base locale (.wrangler/) et applique migrations/
+npm run admin:creer -- --email adresse@exemple --nom "Prénom Nom"   # affiche un lien d'invitation
+npm run dev                   # http://localhost:3000 — administration : /admin
 ```
 
-Autres commandes : `npm run lint`, `npm run build`, `npm start`.
+Au premier affichage, la base locale reçoit les contenus initiaux de `src/content/`. Le lien
+d'invitation permet de choisir le mot de passe du premier administrateur (aucun mot de passe
+n'est créé ni affiché par le script).
+
+## Vérifications
+
+À lancer dans cet ordre :
+
+```bash
+npm run typecheck    # génère les types de Next.js (next typegen), puis contrôle TypeScript
+npm run lint
+npm test             # tests unitaires (droits, gardes, mots de passe, formulaires, fichiers, sauvegardes)
+npm run build        # construction Next.js
+npm run cf:build     # construction pour Cloudflare Workers (OpenNext)
+npm run cf:preview   # aperçu local dans le moteur Workers, http://localhost:8787 (aucun déploiement)
+npm run test:integration -- --site http://localhost:8787   # tests de sécurité HTTP, aperçu en marche
+```
+
+`npm run cf:typegen` régénère `worker-configuration.d.ts` (types des liaisons Cloudflare) après
+une modification de `wrangler.jsonc`. Aucune de ces commandes ne touche aux services en ligne.
 
 ## Organisation
 
 ```
 logo-kepaar-fm.jpg            logo officiel original (ne jamais modifier)
-public/images/                ressources publiques (copie identique du logo)
-src/app/(site)/                pages publiques : /, /emissions, /emissions/[slug],
-                              /participants, /participants/[slug], /archives,
+public/images/                copies identiques du logo et des affiches
+migrations/                   schéma de la base D1
+src/app/(site)/               pages publiques : /, /emissions, /intervenants, /archives,
                               /a-propos, /contact, /soutenir
-src/components/layout/        en-tête, menus ordinateur et mobile, pied de page
-src/components/home/          sections de la page d'accueil
-src/components/emissions/     carte et grille des émissions
-src/components/participants/  carte et grille des participants
-src/components/recordings/    liste des enregistrements
-src/components/contact/       coordonnées (emplacements réservés tant qu'elles sont vides)
-src/components/ui/            briques réutilisables (boutons, sections, images, états vides…)
-src/components/brand/         logo officiel
-src/config/site.ts            nom, fréquence, signature, logo, coordonnées — source unique
-src/config/navigation.ts      menu principal et lien de soutien
-src/lib/domain/types.ts       modèle de données (émissions, participants, enregistrements)
-src/lib/data/                 accès aux données (source vide pour l'instant, lectures publiques)
-src/content/placeholders.ts   textes provisoires
-docs/ARCHITECTURE.md          préparation du futur espace administrateur
+src/app/admin/                espace d'administration (protégé)
+src/app/media/                fichiers téléversés (R2)
+src/components/views/         vues partagées par le site et les aperçus
+src/content/                  contenus initiaux (insérés une seule fois dans la base)
+src/lib/data/                 base de données, lectures publiques et aperçus
+src/lib/admin/                authentification, rôles, journal, validation des formulaires
+scripts/admin.mjs             premier administrateur et récupération de compte
+scripts/sauvegarde/           outils hors ligne : clés, déchiffrement, restauration
+services/sauvegarde/          service de sauvegarde D1/R2 → B2 (Worker séparé, non déployé)
+tests/unit/                   tests unitaires
+tests/integration/            tests de sécurité HTTP (serveur local)
 ```
 
-Aucune donnée fictive : tant qu'une liste est vide, la page affiche un état vide.
-Les textes provisoires portent le badge « Texte provisoire » à l'écran.
-
-Les couleurs officielles sont disponibles en classes Tailwind : `brand-blue`, `brand-green`, `brand-red`, `brand-frame`, `brand-ink`, `brand-white`.
+Aucune donnée inventée : un champ vide n'apparaît pas sur le site.
