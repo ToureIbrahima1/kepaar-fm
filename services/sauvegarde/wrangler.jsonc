@@ -1,0 +1,36 @@
+{
+  // Service de sauvegarde de Kepaar FM — Worker SÉPARÉ du site. NON DÉPLOYÉ.
+  // Identifiants FICTIFS (00000000-…) à remplacer par ceux de la base du site au déploiement.
+  // Aucun secret ici : B2_ID_CLE et B2_CLE_APPLICATION se saisissent avec
+  //   npx wrangler secret put B2_ID_CLE --config services/sauvegarde/wrangler.jsonc
+  // Procédure complète : docs/SAUVEGARDES.md.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kepaar-fm-sauvegarde",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "d1_databases": [
+    // MÊME base que le site (lecture pour l'export ; écriture de l'état des sauvegardes).
+    { "binding": "DB", "database_name": "kepaar-fm", "database_id": "00000000-0000-0000-0000-000000000002" }
+  ],
+  "r2_buckets": [
+    // MÊME stockage de fichiers que le site (lecture seule par ce service).
+    { "binding": "MEDIA", "bucket_name": "kepaar-fm-medias" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "FILE_SAUVEGARDE", "queue": "kepaar-fm-sauvegarde" }],
+    "consumers": [{ "queue": "kepaar-fm-sauvegarde", "max_batch_size": 5, "max_batch_timeout": 30, "max_retries": 5 }]
+  },
+  "triggers": { "crons": ["0 2 * * *", "30 2 * * *"] },
+  "vars": {
+    // Valeurs d'EXEMPLE : à remplacer par celles du compte Backblaze (non secrètes).
+    "B2_ENDPOINT": "https://s3.eu-central-003.backblazeb2.com",
+    "B2_REGION": "eu-central-003",
+    "B2_COMPARTIMENT_BASE": "a-remplacer-kepaar-fm-sauvegarde-base",
+    "B2_COMPARTIMENT_MEDIAS": "a-remplacer-kepaar-fm-sauvegarde-medias",
+    // Clé PUBLIQUE de chiffrement (PEM), générée hors ligne : npm run sauvegarde -- cles
+    "CLE_PUBLIQUE_SAUVEGARDE": ""
+  },
+  "observability": { "enabled": true }
+}
