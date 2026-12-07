@@ -29,3 +29,40 @@ body {
   background: var(--color-brand-white);
   color: var(--color-brand-ink);
 }
+
+/* Curseurs du lecteur audio (progression et volume) aux couleurs de la radio. */
+.player-range {
+  appearance: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-brand-blue) var(--progress, 0%),
+    color-mix(in srgb, var(--color-brand-blue) 15%, transparent) var(--progress, 0%)
+  );
+}
+.player-range:focus-visible {
+  outline: 2px solid var(--color-brand-frame);
+  outline-offset: 4px;
+}
+.player-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--color-brand-blue);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-brand-blue);
+}
+.player-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--color-brand-blue);
+  border: 2px solid #fff;
+}
+.player-range:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+.player-range:disabled::-moz-range-thumb {
+  visibility: hidden;
+}

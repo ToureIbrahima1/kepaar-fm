@@ -1,28 +1,23 @@
-import { site } from "@/config/site";
-import type { Participant } from "@/lib/domain/types";
+import type { ParticipantWithAppearances } from "@/lib/data/queries";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ParticipantCard } from "./ParticipantCard";
 
 type ParticipantGridProps = {
-  participants: Participant[];
-  /** Variante compacte (ex. page d'une émission). */
+  participants: ParticipantWithAppearances[];
+  /** Variante compacte (moins de colonnes, état vide sans texte). */
   compact?: boolean;
   emptyTitle?: string;
 };
 
-/** Grille des participants, ou état vide tant qu'aucun profil n'est publié. */
+/** Grille des intervenants, ou état vide tant qu'aucun profil n'est publié. */
 export function ParticipantGrid({
   participants,
   compact = false,
-  emptyTitle = "Les participants seront bientôt présentés",
+  emptyTitle = "Aucun intervenant n’est publié pour le moment.",
 }: ParticipantGridProps) {
   if (participants.length === 0) {
     return (
-      <EmptyState icon="users" title={emptyTitle}>
-        {compact
-          ? null
-          : `Cette page accueillera la présentation des personnes qui font vivre ${site.name}.`}
-      </EmptyState>
+      <EmptyState icon="users" title={emptyTitle} />
     );
   }
   return (

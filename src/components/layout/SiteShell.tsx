@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import type { Queries } from "@/lib/data/queries";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 /** Habillage du site public : lien d'évitement, en-tête, contenu, pied de page. */
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({ children, queries }: { children: ReactNode; queries?: Queries }) {
   return (
     <>
       <a
@@ -16,7 +17,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter queries={queries} />
     </>
   );
 }

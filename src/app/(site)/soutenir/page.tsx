@@ -1,30 +1,15 @@
 import type { Metadata } from "next";
 import { site } from "@/config/site";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHero } from "@/components/ui/PageHero";
-import { Section } from "@/components/ui/Section";
+import { publicQueries } from "@/lib/data/queries";
+import { loadSupportData } from "@/lib/data/views";
+import { SupportView } from "@/components/views/SupportView";
 
 export const metadata: Metadata = {
   title: `Soutenir ${site.name}`,
-  description: `${site.name} repose sur le soutien de sa communauté.`,
+  description: `Soutenir ${site.name} (${site.frequency}) par un don Wave ou Orange Money, par transfert depuis votre application.`,
+  alternates: { canonical: "/soutenir" },
 };
 
-export default function SupportPage() {
-  return (
-    <>
-      <PageHero eyebrow="Soutien" title={`Soutenir ${site.name}`}>
-        <p>
-          {site.name} est une radio communautaire : elle repose sur le soutien de sa
-          communauté.
-        </p>
-      </PageHero>
-      <Section>
-        <h2 className="sr-only">Moyens de soutien</h2>
-        <EmptyState icon="heart" title="Les moyens de soutien seront bientôt disponibles">
-          Cette page présentera prochainement les différentes façons de soutenir la radio.
-          Aucun paiement n’est possible pour le moment.
-        </EmptyState>
-      </Section>
-    </>
-  );
+export default async function SupportPage() {
+  return <SupportView data={await loadSupportData(publicQueries)} />;
 }

@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
 import { site } from "@/config/site";
-import { ContactDetails } from "@/components/contact/ContactDetails";
-import { PageHero } from "@/components/ui/PageHero";
-import { Section } from "@/components/ui/Section";
+import { publicQueries } from "@/lib/data/queries";
+import { loadContactData } from "@/lib/data/views";
+import { ContactView } from "@/components/views/ContactView";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Coordonnées de ${site.name}, ${site.frequency}.`,
+  description: `Contacter ${site.name}, ${site.frequency}, à ${site.location.city} (${site.location.country}) : téléphone, WhatsApp, e-mail, Facebook et Telegram.`,
+  alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
-  return (
-    <>
-      <PageHero eyebrow="Contact" title="Nous contacter">
-        <p>Les coordonnées officielles de la radio seront publiées ici prochainement.</p>
-      </PageHero>
-      <Section>
-        <h2 className="sr-only">Coordonnées</h2>
-        <div className="max-w-4xl">
-          <ContactDetails />
-        </div>
-      </Section>
-    </>
-  );
+export default async function ContactPage() {
+  return <ContactView data={await loadContactData(publicQueries)} />;
 }

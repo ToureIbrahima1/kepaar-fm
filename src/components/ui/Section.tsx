@@ -15,7 +15,7 @@ export function Section({ children, id, labelledBy, tone = "white", className = 
     <section
       id={id}
       aria-labelledby={labelledBy}
-      className={`py-16 sm:py-24${tone === "tint" ? "bg-brand-blue/[0.03]" : "bg-white"} ${className}`}
+      className={`py-16 sm:py-24 ${tone === "tint" ? "bg-brand-blue/[0.03]" : "bg-white"} ${className}`}
     >
       <Container>{children}</Container>
     </section>

@@ -7,7 +7,7 @@ export type NavItem = {
 export const mainNav: readonly NavItem[] = [
   { href: "/", label: "Accueil" },
   { href: "/emissions", label: "Nos émissions" },
-  { href: "/participants", label: "Nos participants" },
+  { href: "/intervenants", label: "Nos intervenants" },
   { href: "/archives", label: "Archives audio" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },

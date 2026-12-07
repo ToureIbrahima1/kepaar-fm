@@ -1,5 +1,4 @@
 import { site } from "@/config/site";
-import { presentation } from "@/content/presentation";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
@@ -7,7 +6,8 @@ import { Container } from "@/components/ui/Container";
 /** Barres d'égaliseur statiques, purement décoratives (hauteurs en %). */
 const BARS = [30, 55, 80, 45, 95, 60, 35, 70, 50, 85, 40, 65, 25, 75, 55];
 
-export function HeroSection() {
+/** Bandeau d'accueil. `intro` : accroche modifiable dans l'administration (Textes du site). */
+export function HeroSection({ intro }: { intro: string }) {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden bg-brand-blue text-white">
       <div
@@ -46,7 +46,7 @@ export function HeroSection() {
             {site.tagline}
           </p>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/85">{presentation.intro}</p>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/85">{intro}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/emissions" variant="light" icon="arrowRight">

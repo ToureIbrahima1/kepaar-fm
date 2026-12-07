@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { site } from "@/config/site";
-import type { Emission } from "@/lib/domain/types";
+import type { EmissionWithLineup } from "@/lib/data/queries";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { EmissionCard } from "./EmissionCard";
 
 type EmissionGridProps = {
-  emissions: Emission[];
+  emissions: EmissionWithLineup[];
   /** Action affichée sous l'état vide (facultative). */
   emptyAction?: ReactNode;
 };
@@ -39,12 +38,9 @@ export function EmissionGrid({ emissions, emptyAction }: EmissionGridProps) {
         <div className="relative z-10 col-start-1 row-start-1 flex items-center justify-center p-4">
           <EmptyState
             icon="mic"
-            title="Le catalogue des émissions sera bientôt disponible"
+            title="Aucune émission n’est publiée pour le moment."
             action={emptyAction}
-            className="w-full max-w-lg border-solid shadow-lg"
-          >
-            Les émissions de {site.name} seront présentées ici, chacune avec sa page dédiée.
-          </EmptyState>
+            className="w-full max-w-lg border-solid shadow-lg" />
         </div>
       </div>
     );
