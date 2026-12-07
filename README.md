@@ -1,75 +1,119 @@
 # Kepaar FM — site officiel
 
-Site de **Kepaar FM**, 99.7 FM — « Informer et Eduquer », avec son espace d'administration.
+Site de **Kepaar FM**, 99.7 FM — « Informer et Eduquer », radio communautaire et islamique de
+Ndorong, Kaolack (Sénégal), avec son **espace d'administration** : l'équipe de la radio gère
+elle-même les émissions, les intervenants, les affiches et photos, les archives audio, les textes,
+les coordonnées et la rubrique de soutien, sans intervention d'un développeur.
 
-L'identité de la radio (nom, fréquence, signature, couleurs, logo) est définie dans [`CLAUDE.md`](CLAUDE.md) : c'est la référence à respecter.
-Architecture, sécurité et administration : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+> **État : fonctionnel en local, site non mis en ligne.** Aucune ressource Cloudflare n'est
+> créée et les sauvegardes ne sont pas actives (voir « Services »). La livraison reste
+> conditionnée à la mise en ligne, aux sauvegardes testées, à la vérification sur de vrais
+> appareils et au transfert des comptes ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)).
 
-## Services utilisés
+L'identité de la radio (nom, fréquence, signature, couleurs, logo) et les règles du projet sont
+définies dans [`CLAUDE.md`](CLAUDE.md) : c'est la référence à respecter avant toute modification.
 
-| Service | Rôle | État |
-|---|---|---|
-| **GitHub** (dépôt privé) | code source, documentation et historique des modifications ; **aucun** secret, aucune base, aucun fichier téléversé | dépôt créé, contenu à envoyer |
-| **Cloudflare Workers** | hébergement du site et de l'administration (construits par OpenNext) | **non déployé** |
-| **Cloudflare D1** | base de données : contenus, comptes, sessions, journal | **non créée** en ligne ; base locale en développement |
-| **Cloudflare R2** | stockage des affiches, photos et fichiers audio téléversés, et cache de Next.js | **non activé** en ligne ; stockage local en développement |
-| **Backblaze B2** | sauvegardes chiffrées hors de Cloudflare (base et fichiers) | **aucun compte** ; sauvegardes **non actives** |
+## Documentation
 
-En développement, D1 et R2 sont simulés sur le poste dans `.wrangler/` (ignoré par Git).
-Mise en ligne prévue : [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ; sauvegardes :
-[`docs/SAUVEGARDES.md`](docs/SAUVEGARDES.md) ; comptes, accès et procédures de transfert à la radio :
-[`docs/COMPTES-ET-ACCES.md`](docs/COMPTES-ET-ACCES.md).
+| Document | Contenu |
+|---|---|
+| [`docs/DEMARRAGE.md`](docs/DEMARRAGE.md) | **commencer ici** : récupérer le dépôt, installer, lancer, données locales, tests, erreurs fréquentes |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | site public, administration, rôles, données, fichiers, lecteur, routes et sécurité |
+| [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md) | état des services, mise en ligne prévue, migrations, surveillance, maintenance, diagnostic |
+| [`docs/SAUVEGARDES.md`](docs/SAUVEGARDES.md) | sauvegardes chiffrées (non actives), mise en service, restauration |
+| [`docs/COMPTES-ET-ACCES.md`](docs/COMPTES-ET-ACCES.md) | comptes techniques, droits à attribuer, sécurisation et transfert à la radio |
+| [`CLAUDE.md`](CLAUDE.md) | identité officielle, contenus fournis par la radio, règles et interdits |
 
-## Reprendre le projet depuis un clone
+## Technologies
 
-Prérequis : **Node.js 26.14 ou plus** (version indiquée dans `.nvmrc`) et Git. Aucun compte
-Cloudflare n'est nécessaire pour travailler en local. Wrangler s'utilise avec
-`WRANGLER_SEND_METRICS=false` (ou une fois pour toutes : `npx wrangler telemetry disable`).
+| Domaine | Outils |
+|---|---|
+| Application | **Next.js 16.4.6** (App Router), **React 19.3**, TypeScript, Tailwind CSS 4 |
+| Hébergement prévu | **Cloudflare Workers**, via **OpenNext** (`@opennextjs/cloudflare` 1.20.19) et **Wrangler** 4.171 |
+| Données | **Cloudflare D1** (SQLite) ; fichiers dans **Cloudflare R2** |
+| Sauvegardes (prévues) | Worker séparé vers **Backblaze B2** (API S3), exports chiffrés RSA-OAEP + AES-256-GCM |
+| Qualité | ESLint, `tsc`, tests unitaires `node --test`, tests de sécurité HTTP dans le moteur Workers local |
+| Environnement | Node.js **26.14 ou plus** (`.nvmrc`) |
+
+## Architecture générale
+
+```
+Navigateur ──► Worker Cloudflare (Next.js construit par OpenNext)
+                 ├─ site public  src/app/(site)/   lit le contenu PUBLIÉ (publicQueries)
+                 ├─ administration src/app/admin/  session + droit vérifiés à chaque page et action
+                 ├─ /media/…   fichiers publiés seulement ; /admin/media/… pour l'administration
+                 ├─ D1 « DB »  contenus (version publiée + brouillon), comptes, sessions, journal
+                 └─ R2 « MEDIA » affiches, photos et audio téléversés
+Worker de sauvegarde (services/sauvegarde/) ──► Backblaze B2   [non déployé]
+```
+
+En local, D1 et R2 sont simulés dans `.wrangler/` (ignoré par Git) : aucun compte n'est
+nécessaire pour développer.
+
+## Démarrage rapide
+
+Prérequis : Node.js 26.14 ou plus, Git, accès au dépôt privé. Détail et erreurs fréquentes :
+[`docs/DEMARRAGE.md`](docs/DEMARRAGE.md).
 
 ```bash
-git clone <adresse du dépôt> kepaar-fm
+git clone https://github.com/ToureIbrahima1/kepaar-fm.git
 cd kepaar-fm
 npm ci                        # installe exactement les versions de package-lock.json
 npm run db:migrate:local      # crée la base locale (.wrangler/) et applique migrations/
-npm run admin:creer -- --email adresse@exemple --nom "Prénom Nom"   # affiche un lien d'invitation
+npm run admin:creer -- --email adresse@exemple.test --nom "Prénom Nom"   # lien d'invitation
 npm run dev                   # http://localhost:3000 — administration : /admin
 ```
 
-Au premier affichage, la base locale reçoit les contenus initiaux de `src/content/`. Le lien
-d'invitation permet de choisir le mot de passe du premier administrateur (aucun mot de passe
-n'est créé ni affiché par le script).
+Aucune variable d'environnement n'est nécessaire en local ; `.dev.vars.example` est un modèle
+sans secret réservé au futur service de sauvegarde. Wrangler s'utilise avec
+`WRANGLER_SEND_METRICS=false`. Au premier affichage, la base locale reçoit les contenus officiels
+de `src/content/`. Le lien d'invitation permet de choisir le mot de passe du premier
+administrateur : aucun mot de passe n'est créé ni affiché par le script.
 
-## Vérifications
-
-À lancer dans cet ordre :
+## Tests et construction
 
 ```bash
 npm run typecheck    # génère les types de Next.js (next typegen), puis contrôle TypeScript
 npm run lint
-npm test             # tests unitaires (droits, gardes, mots de passe, formulaires, fichiers, sauvegardes)
+npm test             # 38 tests unitaires (droits, gardes, mots de passe, formulaires, fichiers, sauvegardes)
 npm run build        # construction Next.js
 npm run cf:build     # construction pour Cloudflare Workers (OpenNext)
 npm run cf:preview   # aperçu local dans le moteur Workers, http://localhost:8787 (aucun déploiement)
-npm run test:integration -- --site http://localhost:8787   # tests de sécurité HTTP, aperçu en marche
+npm run test:integration -- --site http://localhost:8787   # 78 contrôles de sécurité HTTP, aperçu en marche
 ```
 
 `npm run cf:typegen` régénère `worker-configuration.d.ts` (types des liaisons Cloudflare) après
 une modification de `wrangler.jsonc`. Aucune de ces commandes ne touche aux services en ligne.
 
+## Services
+
+| Service | Rôle | État |
+|---|---|---|
+| **GitHub** (dépôt privé) | code source, documentation et historique ; **aucun** secret, aucune base, aucun fichier téléversé | **en place** (branche `main`) |
+| **Cloudflare Workers** | hébergement du site et de l'administration | **non déployé** |
+| **Cloudflare D1** | base de données : contenus, comptes, sessions, journal | **non créée** en ligne ; base locale en développement |
+| **Cloudflare R2** | affiches, photos et audio téléversés, cache de Next.js | **non activé** en ligne ; stockage local en développement |
+| **Backblaze B2** | sauvegardes chiffrées hors de Cloudflare | **aucun compte** ; sauvegardes **non actives** |
+| Nom de domaine | adresse publique | **non acheté** |
+
+Détail et procédure de mise en ligne prévue : [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md).
+
 ## Organisation
 
 ```
-logo-kepaar-fm.jpg            logo officiel original (ne jamais modifier)
+logo-kepaar-fm.jpg, *.jpg     logo et affiches officiels originaux (ne jamais modifier)
 public/images/                copies identiques du logo et des affiches
 migrations/                   schéma de la base D1
 src/app/(site)/               pages publiques : /, /emissions, /intervenants, /archives,
                               /a-propos, /contact, /soutenir
 src/app/admin/                espace d'administration (protégé)
-src/app/media/                fichiers téléversés (R2)
+src/app/media/                fichiers téléversés publiés (R2)
 src/components/views/         vues partagées par le site et les aperçus
+src/config/site.ts            identité : nom, fréquence, signature, logo, ville
 src/content/                  contenus initiaux (insérés une seule fois dans la base)
 src/lib/data/                 base de données, lectures publiques et aperçus
 src/lib/admin/                authentification, rôles, journal, validation des formulaires
+src/lib/media/                reconnaissance, stockage, accès et nettoyage des fichiers
 scripts/admin.mjs             premier administrateur et récupération de compte
 scripts/sauvegarde/           outils hors ligne : clés, déchiffrement, restauration
 services/sauvegarde/          service de sauvegarde D1/R2 → B2 (Worker séparé, non déployé)

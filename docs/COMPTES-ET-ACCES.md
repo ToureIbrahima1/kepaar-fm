@@ -18,6 +18,8 @@ Documents liés :
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) : hébergement prévu sur Cloudflare et condition de
   livraison ;
 - [`SAUVEGARDES.md`](SAUVEGARDES.md) : sauvegardes, avec Backblaze B2 ;
+- [`EXPLOITATION.md`](EXPLOITATION.md) : état des services et mise en ligne prévue ;
+- [`DEMARRAGE.md`](DEMARRAGE.md) : reprise du projet sur un poste de développement ;
 - [`../CLAUDE.md`](../CLAUDE.md) : règles du projet.
 
 ## 1. Comptes
@@ -62,6 +64,22 @@ Les besoins d'hébergement (forfait, ressources) sont décrits dans
 [`ARCHITECTURE.md`](ARCHITECTURE.md) et [`SAUVEGARDES.md`](SAUVEGARDES.md) ; le forfait souscrit,
 les moyens de paiement et les ressources existantes se constatent dans le tableau de bord.
 
+### 1.3 GitHub (dépôt du code source)
+
+| Élément | Valeur |
+|---|---|
+| Dépôt | https://github.com/ToureIbrahima1/kepaar-fm, **privé**, branche principale `main` |
+| Fonction | code source, documentation et historique ; **aucun** secret, aucune base, aucun fichier téléversé |
+| Détenteur actuel | le compte GitHub `ToureIbrahima1` (propriétaire du dépôt) |
+| Accès d'un développeur | sur invitation du propriétaire : **Settings → Collaborators → Add people**. Sur un dépôt de compte personnel, un collaborateur peut lire **et** envoyer des modifications ; des droits plus fins (lecture seule, par équipe) demandent une organisation GitHub |
+| Visibilité | doit rester **privée** ; ne jamais la changer sans décision de la radio |
+| Sécurité recommandée | validation en deux étapes sur chaque compte ayant accès ; chaque développeur utilise **son propre** compte |
+
+**Transmission à la radio.** Tant que le dépôt appartient à un compte personnel, la radio ne le
+maîtrise pas seule. La radio décide s'il doit être transféré à un compte ou à une organisation
+GitHub à son nom (**Settings → General → Danger Zone → Transfer ownership**, par le propriétaire
+actuel), avec au moins deux propriétaires côté radio (T6).
+
 ## 2. Services prévus
 
 | Service | Rôle | Référence |
@@ -72,7 +90,7 @@ les moyens de paiement et les ressources existantes se constatent dans le tablea
 | Ressources du site (Worker, bases D1, compartiments R2, file d'attente) | site, administration et sauvegardes ; `wrangler.jsonc` ne contient que des identifiants fictifs tant qu'elles ne sont pas créées | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SAUVEGARDES.md`](SAUVEGARDES.md) |
 | Backblaze B2 | sauvegardes hors Cloudflare | [`SAUVEGARDES.md`](SAUVEGARDES.md) |
 | Coffre de mots de passe de la radio | conservation de tous les secrets | § 5 |
-| Dépôt Git distant | copie du code, historique, accès des techniciens | — |
+| Dépôt Git distant (GitHub, privé) | copie du code, historique, accès des techniciens ; **en place** depuis le 6 décembre 2026 | § 1.3 |
 | Connexion de Wrangler au compte | nécessaire pour déployer ; accès à révoquer ou réattribuer à la fin d'une intervention (T5) | — |
 
 Toute création de service, souscription ou activation payante demande l'accord explicite de la
@@ -134,8 +152,9 @@ même si le site est livré. Cette condition fait partie de l'autonomie complèt
 | T3 | Yahoo `kepaarfm@yahoo.com` | réinitialiser la validation en deux étapes et les codes de récupération au nom de la radio ; retirer tout appareil ou toute application d'authentification extérieurs à la radio |
 | T4 | Cloudflare | ajouter un responsable de la radio comme Super Administrator avec sa propre adresse et sa validation en deux étapes ; faire changer le mot de passe de l'utilisateur `kepaarfm@yahoo.com` et le ranger dans le coffre |
 | T5 | Cloudflare, Yahoo et outils | révoquer, ou réattribuer à la radio, tous les accès techniques détenus par un intervenant extérieur : connecteurs d'outils, jetons d'API, Wrangler, sessions de navigateur |
+| T6 | GitHub | décider avec la radio du détenteur du dépôt (compte ou organisation de la radio, au moins deux propriétaires) ; à chaque fin d'intervention, retirer le collaborateur et révoquer les autorisations d'outils (§ 4.4) |
 
-Ordre conseillé : S1 à S3, puis T1 à T3 (Yahoo), puis T4 et T5. Les codes de connexion
+Ordre conseillé : S1 à S3, puis T1 à T3 (Yahoo), puis T4 à T6. Les codes de connexion
 Cloudflare arrivent dans la boîte Yahoo : celle-ci doit d'abord appartenir à la radio.
 
 Les mêmes actions s'appliquent à chaque changement de technicien.
@@ -226,6 +245,26 @@ Prérequis : T1 à T3 faits, car les codes de connexion arrivent dans la boîte 
 **Suivi.** La date, l'action, le responsable et le résultat de chaque vérification sont
 consignés par la radio, **hors de ce dépôt**. Ne noter ni numéro ni code.
 
+### 4.4 Procédure pour T6 (accès à GitHub)
+
+1. **Collaborateurs** : le propriétaire du dépôt ouvre **Settings → Collaborators** et retire
+   tout développeur dont l'intervention est terminée.
+2. **Applications autorisées** : chaque titulaire d'un compte ayant eu accès au dépôt vérifie
+   **Settings → Applications** (onglets *Authorized OAuth Apps*, *Authorized GitHub Apps*,
+   *Installed GitHub Apps*) et révoque les autorisations d'outils devenues inutiles (par
+   exemple un connecteur d'assistant).
+3. **Identifiants sur un poste** : sur un poste qui n'appartient plus au projet, supprimer les
+   identifiants GitHub enregistrés par Git (sous Windows : Gestionnaire d'identifiants, entrée
+   `git:https://github.com`) et, si l'outil GitHub en ligne de commande a été utilisé,
+   `gh auth logout`.
+4. **Transfert éventuel du dépôt** : décision de la radio (§ 1.3). Après un transfert, chaque
+   développeur met à jour l'adresse du dépôt dans son clone (`git remote set-url origin …`).
+
+**Vérification T6** :
+- [ ] La liste des collaborateurs ne contient que des personnes autorisées par la radio.
+- [ ] Le dépôt est toujours **privé**.
+- [ ] Aucun outil d'un intervenant extérieur n'a encore d'autorisation sur les comptes ayant accès.
+
 ## 5. Conservation et transmission des secrets
 
 - **Coffre** : un gestionnaire de mots de passe au nom de la radio, avec une entrée par
@@ -243,6 +282,6 @@ Les noms et coordonnées des personnes ne sont pas consignés dans ce dépôt.
 
 | Rôle | Accès |
 |---|---|
-| Responsable principal des comptes | Yahoo, Cloudflare (Super Administrator), coffre |
-| Second responsable | coffre, second Super Administrator Cloudflare |
-| Responsable technique (développeur ou technicien) | accès accordés pour une intervention, puis révoqués (T5) |
+| Responsable principal des comptes | Yahoo, Cloudflare (Super Administrator), coffre ; propriétaire du dépôt GitHub une fois celui-ci transmis à la radio |
+| Second responsable | coffre, second Super Administrator Cloudflare, second propriétaire GitHub |
+| Responsable technique (développeur ou technicien) | accès accordés pour une intervention (collaborateur GitHub, membre Cloudflare), puis révoqués (T5, T6) |

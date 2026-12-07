@@ -126,8 +126,9 @@ la copie).
 - Si le Worker de sauvegarde cesse de s'exécuter, seule la page `/admin/sauvegardes` le montre
   (« En retard ») : il n'y a pas encore d'alerte par courriel. Prévoir une consultation régulière
   ou un service d'alerte (décision à prendre).
-- Le code du site n'a pas encore de copie hors de ce PC (aucun dépôt distant) : à décider
-  (ex. dépôt Git privé).
+- Le code du site est conservé dans un dépôt GitHub privé (depuis le 6 décembre 2026, voir
+  [`COMPTES-ET-ACCES.md`](COMPTES-ET-ACCES.md) § 1.3). Ce dépôt ne contient ni la base, ni les
+  fichiers téléversés, ni aucun secret : il ne remplace pas les sauvegardes décrites ici.
 - Les comptes nécessaires à la mise en service (§ 3) : le compte Cloudflare existe depuis le
   4 décembre 2026 (à cette date, sans ressource et avec R2 non activé) ; le compte Backblaze B2
   n'existe pas. Documentation générale des comptes, des accès et des procédures de transfert :

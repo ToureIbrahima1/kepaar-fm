@@ -108,6 +108,7 @@ Valeurs extraites d'un JPEG compressé : fidèles à ± quelques unités. Une ch
 - Sécurité de `/admin` : ne jamais compter sur `src/proxy.ts` ni sur un `layout` ; toute nouvelle page, route ou action serveur vérifie elle-même session et droit (`tests/unit/admin-guards.test.ts` le contrôle).
 - Fichiers téléversés : `/media/…` ne sert que les fichiers publiés et visibles ; l'administration et les aperçus utilisent `/admin/media/…` (`toAdminMediaSrc`, `withAdminMedia`). Dans D1, utiliser `instr()` et non `LIKE` pour chercher une clé (motifs LIKE limités à 50 caractères).
 - Sauvegardes : `docs/SAUVEGARDES.md` ; jamais de clé privée, phrase secrète ni clé B2 dans le projet.
+- Reprise par un développeur : `docs/DEMARRAGE.md` ; services, mise en ligne prévue, maintenance et diagnostic : `docs/EXPLOITATION.md`. Dépôt GitHub privé (`origin`, branche `main`) : ne jamais changer sa visibilité ni utiliser `push --force`.
 - Comptes techniques (Yahoo `kepaarfm@yahoo.com`, Cloudflare) : documentation générale des comptes, des accès et des procédures de sécurisation et de transfert à la radio dans `docs/COMPTES-ET-ACCES.md`. Aucun secret ni état réel de sécurité des comptes dans le dépôt.
 - Archives audio et lecteur (détail : `docs/ARCHITECTURE.md`, « Archives audio et lecteur ») :
   - aucun faux enregistrement, aucune fausse date, durée ou lecture ; une durée n'est affichée que si elle est lue dans le vrai fichier ;

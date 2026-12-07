@@ -1,5 +1,8 @@
 # Architecture — site public et espace d'administration
 
+Installation et reprise sur un poste : [`DEMARRAGE.md`](DEMARRAGE.md). Services, mise en ligne
+prévue, migrations, maintenance et diagnostic : [`EXPLOITATION.md`](EXPLOITATION.md).
+
 ## Condition de livraison : autonomie de l'équipe
 
 L'autonomie complète de l'équipe de Kepaar FM est un **critère obligatoire de livraison**
@@ -78,6 +81,50 @@ préparation), en JSON.
 - Un enregistrement n'est visible que si lui **et** son émission sont publiés ; un lien vers un
   intervenant non publié est ignoré.
 
+## Site public (`src/app/(site)/`)
+
+| Adresse | Contenu |
+|---|---|
+| `/` | accueil : présentation, émissions, archives récentes, soutien, contact |
+| `/emissions`, `/emissions/<slug>` | émissions publiées, avec affiche et intervenants (rôle propre à chaque émission) |
+| `/intervenants`, `/intervenants/<slug>` | intervenants publiés et leurs émissions |
+| `/archives` | enregistrements publiés, lecteur, filtre par thème seulement si des thèmes existent |
+| `/a-propos`, `/contact`, `/soutenir` | présentation officielle, coordonnées (sans formulaire), dons par transfert manuel |
+| `/robots.txt`, `/sitemap.xml` | `/admin` et `/media/` exclus de l'indexation ; plan du site construit sur `site.url` |
+| `/participants…` | redirection permanente vers `/intervenants…` (`next.config.ts`) |
+
+- Les pages lisent **uniquement** le contenu publié, via `publicQueries`
+  (`src/lib/data/queries.ts`), et s'affichent avec les vues partagées de `src/components/views/`.
+- Une émission ou un intervenant inconnu ou non publié répond un vrai **404** : `src/proxy.ts`
+  vérifie l'adresse en base avant le rendu. Ce fichier ne joue **aucun** rôle de sécurité.
+- Identité (nom, fréquence, signature, logo, ville) : `src/config/site.ts` ; couleurs : classes
+  Tailwind `brand-*` (`src/app/globals.css`). Aucun champ vide n'est affiché.
+- En-têtes communs : `X-Content-Type-Options: nosniff`, `Referrer-Policy` (`next.config.ts`).
+
+## Émissions, intervenants et associations
+
+- **Émission** : titre, slug, description, horaire, affiche, ordre d'affichage et liste
+  d'intervenants avec, pour chacun, son **rôle dans cette émission** (`EmissionParticipant`,
+  `src/lib/domain/types.ts`).
+- **Intervenant** : nom, titre, biographie, photo. Depuis sa fiche d'administration, « Associer à
+  une émission » choisit l'émission et le rôle (action `saveAppearancesAction`).
+- **Enregistrement** (archives) : titre, date de diffusion, émission, intervenants, thèmes,
+  fichier audio.
+- Les contenus initiaux sont ceux fournis par la radio (`src/content/programmes.ts`) ; aucune
+  description, biographie ni horaire n'y est inventé.
+
+## Images, affiches et fichiers audio
+
+- **Fichiers officiels du dépôt** : le logo et les trois affiches d'origine sont à la racine ;
+  leurs **copies strictement identiques** (mêmes empreintes SHA-256, listées dans `CLAUDE.md`)
+  sont servies depuis `public/images/`. Ils ne sont jamais modifiés, compressés ni recadrés ;
+  `images: { unoptimized: true }` empêche toute recompression par Next.js.
+- **Fichiers téléversés** depuis l'administration (nouvelles affiches, photos, audio) : stockés
+  tels quels dans R2 (`MEDIA`) sous une clé aléatoire, et référencés par les contenus en
+  `/media/<clé>` (règles d'accès ci-dessous, section « Sécurité »).
+- Les fichiers que plus aucun contenu n'utilise sont supprimés à la suppression du contenu, ou
+  par l'action « Supprimer les fichiers inutilisés » (`/admin/sauvegardes`, administrateur).
+
 ## Administration (`src/app/admin/`)
 
 ```
@@ -130,6 +177,26 @@ scripts/admin.mjs                     premier administrateur et récupération e
     domaines que la personne peut lire (les autres : version publiée).
   - Requêtes D1 : `instr()` plutôt que `LIKE` (D1 limite les motifs LIKE à 50 caractères).
 
+### Routes HTTP et actions serveur
+
+Le projet n'expose **aucune API publique** en dehors des pages et des fichiers publiés.
+
+| Point d'entrée | Méthodes | Contrôles |
+|---|---|---|
+| `/media/[...key]` | `GET`, `HEAD` | fichier publié et visible uniquement ; requêtes partielles (`Range`) |
+| `/admin/media/[...key]` | `GET`, `HEAD` | session (401), puis droit `lire` sur un contenu qui utilise le fichier ; sinon 404 journalisé |
+| `/admin/api/televersement?op=image` | `POST` | en-tête `Origin` identique au site (403), session (401), droit `brouillon` sur émissions ou intervenants, type reconnu sur les octets, 10 Mo |
+| `/admin/api/televersement?op=start` / `part` / `complete` / `abort` | `POST` | `Origin` et session comme ci-dessus, droit `brouillon` sur les enregistrements ; envoi audio en morceaux (multipart R2), 500 Mo |
+| Actions serveur (`src/app/admin/actions.ts`) | `POST` (Next.js) | chacune vérifie session et droit, valide la saisie, inscrit le journal |
+
+Actions serveur : `saveEmissionAction`, `saveIntervenantAction`, `saveRecordingAction`,
+`entryCommandAction` (publier, retirer, abandonner, supprimer), `saveAppearancesAction`,
+`saveTextsAction`, `saveContactAction`, `saveSupportAction`, `discardSettingAction`,
+`loginAction`, `logoutAction`, `setPasswordWithTokenAction`, `changePasswordAction`,
+`createUserAction`, `updateUserAction`, `resetLinkAction`, `deleteUserAction`,
+`cleanupOrphansAction`. Les tests d'intégration les appellent aussi **directement** (sans
+l'interface) pour vérifier que les refus tiennent.
+
 ### Rôles (`src/lib/admin/permissions.ts`)
 
 | Rôle | Droits |
@@ -144,9 +211,14 @@ scripts/admin.mjs                     premier administrateur et récupération e
 
 ```
 npm run admin:creer -- --email adresse@exemple --nom "Prénom Nom"            # base locale
-npm run admin:creer -- --email adresse@exemple --nom "Prénom Nom" --distant  # base en ligne
-npm run admin:lien  -- --email adresse@exemple [--distant]                   # lien de réinitialisation
+npm run admin:creer -- --email adresse@exemple --nom "Prénom Nom" --distant --site https://…  # base en ligne
+npm run admin:lien  -- --email adresse@exemple [--distant --site https://…]  # lien de réinitialisation
 ```
+
+En local, le lien vise `http://localhost:3000` (ajouter `--site http://localhost:8787` pour
+l'aperçu Workers). Avec `--distant`, l'adresse réelle du site est obligatoire (`--site`) et il
+faut être connecté à Cloudflare avec Wrangler (personne autorisée) ; aucun site n'est en ligne
+à ce jour.
 
 Le script affiche un lien à usage unique ; aucun mot de passe n'est créé ni affiché. Ensuite,
 tout se fait dans `/admin/comptes` (création, rôle, désactivation, nouveau lien). Il n'y a pas
@@ -183,7 +255,9 @@ affiche « Sauvegardes non configurées ».
   `npm run cf:preview`) : tests de sécurité HTTP dans le moteur Workers local — accès anonymes,
   sans permission et autorisés, appels directs des actions serveur, fichiers publiés et brouillons,
   journal. Comptes et sessions fictifs temporaires (sans mot de passe), tout est supprimé à la fin.
-  Refuse toute adresse autre que localhost.
+  Refuse toute adresse autre que localhost. Résultat attendu : 78/78. Sous Windows, une coupure
+  locale intermittente (« fetch failed ») a été constatée : relancer ; voir
+  [`DEMARRAGE.md`](DEMARRAGE.md) § 8.
 
 ## Anomalie connue (outil de test, pas le site)
 
