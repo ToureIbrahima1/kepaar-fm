@@ -17,9 +17,9 @@ définies dans [`CLAUDE.md`](CLAUDE.md) : c'est la référence à respecter avan
 
 | Document | Contenu |
 |---|---|
-| [`docs/DEMARRAGE.md`](docs/DEMARRAGE.md) | **commencer ici** : récupérer le dépôt, installer, lancer, données locales, tests, erreurs fréquentes |
+| [`docs/DEMARRAGE.md`](docs/DEMARRAGE.md) | développement local : installer, lancer, données locales, tests, erreurs fréquentes |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | site public, administration, rôles, données, fichiers, lecteur, routes et sécurité |
-| [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md) | état des services, mise en ligne prévue, migrations, surveillance, maintenance, diagnostic |
+| [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md) | pour le propriétaire et la radio : état des services, mise en ligne prévue, migrations, surveillance, maintenance, diagnostic |
 | [`docs/SAUVEGARDES.md`](docs/SAUVEGARDES.md) | sauvegardes chiffrées (non actives), mise en service, restauration |
 | [`docs/COMPTES-ET-ACCES.md`](docs/COMPTES-ET-ACCES.md) | comptes techniques, droits à attribuer, sécurisation et transfert à la radio |
 | [`CLAUDE.md`](CLAUDE.md) | identité officielle, contenus fournis par la radio, règles et interdits |
@@ -52,8 +52,8 @@ nécessaire pour développer.
 
 ## Démarrage rapide
 
-Prérequis : Node.js 26.14 ou plus, Git, accès au dépôt privé. Détail et erreurs fréquentes :
-[`docs/DEMARRAGE.md`](docs/DEMARRAGE.md).
+Prérequis : Node.js 26.14 ou plus, Git, accès au dépôt privé (voir « Collaboration et
+contributions »). Détail et erreurs fréquentes : [`docs/DEMARRAGE.md`](docs/DEMARRAGE.md).
 
 ```bash
 git clone https://github.com/ToureIbrahima1/kepaar-fm.git
@@ -84,6 +84,52 @@ npm run test:integration -- --site http://localhost:8787   # 78 contrôles de s�
 
 `npm run cf:typegen` régénère `worker-configuration.d.ts` (types des liaisons Cloudflare) après
 une modification de `wrangler.jsonc`. Aucune de ces commandes ne touche aux services en ligne.
+
+## Collaboration et contributions
+
+Le dépôt est **privé** et appartient à son propriétaire, qui garde le contrôle de la branche
+`main` et décide seul des fusions. Les développeurs collaborateurs proposent leurs modifications ;
+ils ne déploient rien et n'ont accès à aucun compte d'exploitation (Cloudflare, Backblaze, Yahoo).
+
+**1. Accès.** Le propriétaire invite chaque développeur sur GitHub (**Settings → Collaborators**).
+Le développeur accepte l'invitation avec **son propre** compte GitHub, de préférence protégé par
+la validation en deux étapes, puis clone le dépôt et l'installe (« Démarrage rapide » ci-dessus).
+
+**2. Une branche par travail**, créée à partir d'un `main` à jour :
+
+```bash
+git switch main
+git pull
+git switch -c feature/nom-fonctionnalite     # ou fix/nom-correction, docs/nom-document
+```
+
+Noms en minuscules, mots séparés par des tirets : `feature/…` (fonctionnalité), `fix/…`
+(correction), `docs/…` (documentation).
+
+**3. Envoyer ses modifications.** Avant chaque envoi, lancer au minimum `npm run typecheck`,
+`npm run lint`, `npm test` et `npm run build` ; si l'administration, les fichiers ou la sécurité
+sont touchés, aussi `cf:build`, `cf:preview` et `test:integration` (78/78 attendu). Puis :
+
+```bash
+git push -u origin feature/nom-fonctionnalite
+```
+
+**4. Ouvrir une Pull Request** sur GitHub (bouton **Compare & pull request**), avec `main` comme
+branche de destination. Décrire ce qui change, pourquoi, et les tests lancés avec leur résultat.
+
+**5. Attendre la validation.** Le propriétaire examine la Pull Request. Les corrections demandées
+se font sur la **même branche** (nouveaux commits, nouvel envoi) : la Pull Request se met à jour.
+Seul le propriétaire fusionne dans `main`. Après la fusion, la branche peut être supprimée et
+chacun met à jour son `main` local (`git switch main && git pull`).
+
+**Règles.**
+- Jamais d'envoi direct sur `main`, jamais de `git push --force` sur `main`, jamais de réécriture
+  de l'historique partagé. Tant que la protection de `main` n'est pas activée sur GitHub, ces
+  règles reposent sur la discipline de chacun : GitHub ne les impose pas.
+- Respecter [`CLAUDE.md`](CLAUDE.md) : identité de la radio, contenus officiels, logo et affiches
+  jamais modifiés, aucune donnée inventée.
+- Aucun secret, mot de passe, jeton ni fichier `.env`/`.dev.vars` dans un commit.
+- Aucune commande Cloudflare `--remote`, aucun déploiement, aucune création de service.
 
 ## Services
 

@@ -1,13 +1,16 @@
-# Démarrer sur le projet Kepaar FM — guide du développeur
+# Développer sur le projet Kepaar FM — installation et travail en local
 
-Ce guide permet à un développeur qui découvre le projet de l'installer, de le lancer, de le
+Ce guide permet à un développeur collaborateur d'installer le projet, de le lancer, de le
 tester et de le modifier **sur son poste**, sans aucun compte Cloudflare ni Backblaze.
-Rien de ce qui suit ne touche aux services en ligne.
+Rien de ce qui suit ne touche aux services en ligne. Les modifications sont proposées par
+Pull Request et fusionnées par le propriétaire du dépôt
+([`../README.md`](../README.md), « Collaboration et contributions ») ; la mise en ligne et
+l'exploitation relèvent du propriétaire et de la radio ([`EXPLOITATION.md`](EXPLOITATION.md)).
 
 Documents liés :
 - [`../README.md`](../README.md) : présentation, technologies, services ;
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) : fonctionnement du site, de l'administration et de la sécurité ;
-- [`EXPLOITATION.md`](EXPLOITATION.md) : services, déploiement prévu, migrations, maintenance, diagnostic ;
+- [`EXPLOITATION.md`](EXPLOITATION.md) : services, déploiement prévu, migrations, maintenance, diagnostic (propriétaire et radio) ;
 - [`SAUVEGARDES.md`](SAUVEGARDES.md) et [`COMPTES-ET-ACCES.md`](COMPTES-ET-ACCES.md) ;
 - [`../CLAUDE.md`](../CLAUDE.md) : **règles du projet** (identité de la radio, contenus officiels,
   interdits). À lire avant toute modification.
@@ -15,8 +18,9 @@ Documents liés :
 ## 1. Récupérer le dépôt
 
 Le dépôt est **privé** : https://github.com/ToureIbrahima1/kepaar-fm (branche `main`).
-L'accès est accordé par le détenteur du dépôt (invitation de collaborateur sur GitHub ;
-voir [`COMPTES-ET-ACCES.md`](COMPTES-ET-ACCES.md), § 1.3). Une fois l'invitation acceptée :
+L'accès est accordé par le propriétaire du dépôt (invitation de collaborateur sur GitHub ;
+voir [`../README.md`](../README.md), « Collaboration et contributions »). Une fois
+l'invitation acceptée :
 
 ```bash
 git clone https://github.com/ToureIbrahima1/kepaar-fm.git
@@ -47,7 +51,7 @@ npm ci
 ```
 
 `npm ci` installe **exactement** les versions de `package-lock.json` (environ 1 à 2 minutes,
-611 paquets). Ne pas utiliser `npm install` pour une simple reprise : il peut modifier
+611 paquets). Ne pas utiliser `npm install` pour une simple installation : il peut modifier
 `package-lock.json`. Versions figées volontairement : Next.js **16.4.6** (la 16.5 est
 incompatible avec `@opennextjs/cloudflare` 1.20.19), OpenNext 1.20.19, Wrangler 4.171.0.
 

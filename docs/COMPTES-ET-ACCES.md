@@ -1,8 +1,8 @@
 # Comptes techniques et accès de Kepaar FM
 
 Ce document décrit les comptes externes du projet : leur rôle, leur adresse de connexion, et les
-procédures pour les sécuriser, les récupérer et les transférer à la radio. Il sert à la reprise
-technique du projet.
+procédures pour les sécuriser, les récupérer et les transférer à la radio. Il s'adresse aux
+responsables de la radio et au propriétaire du dépôt.
 
 > **Règle absolue.** Ce document ne contient **jamais** de mot de passe, de code de
 > vérification, de code de récupération, de clé d'API, de jeton ni de numéro de téléphone.
@@ -19,7 +19,7 @@ Documents liés :
   livraison ;
 - [`SAUVEGARDES.md`](SAUVEGARDES.md) : sauvegardes, avec Backblaze B2 ;
 - [`EXPLOITATION.md`](EXPLOITATION.md) : état des services et mise en ligne prévue ;
-- [`DEMARRAGE.md`](DEMARRAGE.md) : reprise du projet sur un poste de développement ;
+- [`DEMARRAGE.md`](DEMARRAGE.md) : développement local ;
 - [`../CLAUDE.md`](../CLAUDE.md) : règles du projet.
 
 ## 1. Comptes
@@ -71,7 +71,7 @@ les moyens de paiement et les ressources existantes se constatent dans le tablea
 | Dépôt | https://github.com/ToureIbrahima1/kepaar-fm, **privé**, branche principale `main` |
 | Fonction | code source, documentation et historique ; **aucun** secret, aucune base, aucun fichier téléversé |
 | Détenteur actuel | le compte GitHub `ToureIbrahima1` (propriétaire du dépôt) |
-| Accès d'un développeur | sur invitation du propriétaire : **Settings → Collaborators → Add people**. Sur un dépôt de compte personnel, un collaborateur peut lire **et** envoyer des modifications ; des droits plus fins (lecture seule, par équipe) demandent une organisation GitHub |
+| Accès d'un développeur | sur invitation du propriétaire : **Settings → Collaborators → Add people**. Sur un dépôt privé de compte personnel, un collaborateur a obligatoirement l'accès en écriture (lecture seule impossible) ; des droits plus fins demandent une organisation GitHub. Méthode de travail : branches et Pull Requests, fusion par le propriétaire seul ([`../README.md`](../README.md), « Collaboration et contributions ») |
 | Visibilité | doit rester **privée** ; ne jamais la changer sans décision de la radio |
 | Sécurité recommandée | validation en deux étapes sur chaque compte ayant accès ; chaque développeur utilise **son propre** compte |
 

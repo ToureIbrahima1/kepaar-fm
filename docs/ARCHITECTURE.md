@@ -1,7 +1,8 @@
 # Architecture — site public et espace d'administration
 
-Installation et reprise sur un poste : [`DEMARRAGE.md`](DEMARRAGE.md). Services, mise en ligne
-prévue, migrations, maintenance et diagnostic : [`EXPLOITATION.md`](EXPLOITATION.md).
+Installation et développement local : [`DEMARRAGE.md`](DEMARRAGE.md). Services, mise en ligne
+prévue, migrations, maintenance et diagnostic (propriétaire et radio) :
+[`EXPLOITATION.md`](EXPLOITATION.md).
 
 ## Condition de livraison : autonomie de l'équipe
 
