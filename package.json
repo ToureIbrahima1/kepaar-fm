@@ -6,21 +6,36 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test tests/unit/",
+    "test:integration": "node tests/integration/securite.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "admin:creer": "node scripts/admin.mjs creer-administrateur",
+    "admin:lien": "node scripts/admin.mjs reinitialiser",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "sauvegarde": "node scripts/sauvegarde/cli.mjs"
   },
   "dependencies": {
-    "next": "16.5.0",
+    "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.19",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.171.0"
+  },
+  "engines": {
+    "node": ">=26.14.0"
   }
 }

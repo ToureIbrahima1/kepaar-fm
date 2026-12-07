@@ -1,0 +1,26 @@
+{
+  // Configuration Cloudflare de Kepaar FM.
+  // AUCUN compte n'est encore créé : les identifiants de bases ci-dessous sont des valeurs
+  // locales factices (00000000-…). Ils seront remplacés par les vrais identifiants au moment
+  // du déploiement (ce ne sont pas des secrets). Les secrets ne vont JAMAIS dans ce fichier.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kepaar-fm",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "no_handle_cross_request_promise_resolution"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "kepaar-fm" }],
+  "r2_buckets": [
+    // Cache des pages et des données (OpenNext).
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "kepaar-fm-cache" },
+    // Fichiers téléversés : audio des archives, affiches, photos.
+    { "binding": "MEDIA", "bucket_name": "kepaar-fm-medias" }
+  ],
+  "d1_databases": [
+    // Étiquettes d'invalidation du cache (OpenNext).
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "kepaar-fm-cache-etiquettes", "database_id": "00000000-0000-0000-0000-000000000001" },
+    // Contenus, comptes, journal des opérations.
+    { "binding": "DB", "database_name": "kepaar-fm", "database_id": "00000000-0000-0000-0000-000000000002", "migrations_dir": "migrations" }
+  ],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,17 @@
+# MODÈLE — aucun secret réel. Les valeurs ci-dessous sont volontairement inutilisables.
+#
+# L'administration n'a besoin d'AUCUN secret : les sessions sont des jetons aléatoires dont
+# seule l'empreinte est stockée en base.
+#
+# Les valeurs ci-dessous serviront au futur service de sauvegarde (non configuré).
+# Usage (le moment venu) : copier ce fichier en « .dev.vars » (ignoré par Git), puis
+# remplacer chaque valeur par celle conservée dans le coffre de mots de passe de la radio.
+# Ne jamais enregistrer « .dev.vars » dans Git ni l'envoyer par courriel.
+# En production, les mêmes valeurs sont saisies dans Cloudflare (wrangler secret put).
+
+# Accès en écriture seule à la sauvegarde indépendante (Backblaze B2)
+EXEMPLE_B2_ID_CLE=a-remplacer-valeur-inutilisable
+EXEMPLE_B2_CLE_APPLICATION=a-remplacer-valeur-inutilisable
+
+# Clé de chiffrement des sauvegardes (à conserver hors de Cloudflare)
+EXEMPLE_CLE_CHIFFREMENT_SAUVEGARDES=a-remplacer-valeur-inutilisable
